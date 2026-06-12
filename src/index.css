@@ -1,0 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --color-primary: #16a34a;
+  --color-primary-dark: #15803d;
+  --color-primary-light: #f0fdf4;
+}
+
+@layer base {
+  body {
+    @apply font-sans bg-gray-50 text-slate-900;
+  }
+}
+
+.card-shadow {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-200 rounded-full hover:bg-gray-300 transition-colors;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  
+  /* If print-receipt exists, hide everything else */
+  body:has(#print-receipt) > *:not(#print-receipt) {
+    display: none !important;
+  }
+
+  #print-receipt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: white !important;
+    box-shadow: none !important;
+    border: none !important;
+    visibility: visible !important;
+  }
+
+  html, body {
+    height: auto !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+  
+  .card-shadow {
+    box-shadow: none !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+}
