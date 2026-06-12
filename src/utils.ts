@@ -56,7 +56,8 @@ export const dummyData: KoperasiData = {
   installments: [],
   cashTransactions: [],
   users: [
-    { id: 'u1', username: 'admin', password: 'password123', name: 'Admin Koperasi' }
+    { id: 'u1', username: 'admin', password: 'password123', name: 'Admin Koperasi', role: 'admin' },
+    { id: 'u2', username: 'anggota', password: 'password123', name: 'Anggota Koperasi', role: 'anggota' }
   ]
 };
 
@@ -120,4 +121,47 @@ export function loadData(): KoperasiData {
 
 export function saveData(data: KoperasiData) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+export function exportToExcel(htmlContent: string, fileName: string) {
+  const meta = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+  <head>
+    <!--[if gte mso 9]>
+    <xml>
+      <x:ExcelWorkbook>
+        <x:ExcelWorksheets>
+          <x:ExcelWorksheet>
+            <x:Name>Laporan</x:Name>
+            <x:WorksheetOptions>
+              <x:DisplayGridlines/>
+            </x:WorksheetOptions>
+          </x:ExcelWorksheet>
+        </x:ExcelWorksheets>
+      </x:ExcelWorkbook>
+    </xml>
+    <![endif]-->
+    <style>
+      table { border-collapse: collapse; min-width: 600px; font-family: Arial, sans-serif; }
+      th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; font-size: 12px; }
+      th { background-color: #f1f5f9; font-weight: bold; border-bottom: 2px solid #94a3b8; }
+      .num { mso-number-format:"\\#\\,\\#\\#0"; text-align: right; }
+      .text-center { text-align: center; }
+      .text-right { text-align: right; }
+      .title { font-size: 16px; font-weight: bold; text-align: center; margin-bottom: 4px; }
+      .subtitle { font-size: 11px; color: #64748b; text-align: center; margin-bottom: 20px; font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    ${htmlContent}
+  </body>
+  </html>`;
+
+  const blob = new Blob(['\\ufeff' + meta], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', `${fileName}.xls`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 }

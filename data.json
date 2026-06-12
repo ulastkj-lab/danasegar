@@ -1,0 +1,204 @@
+{
+  "members": [
+    {
+      "id": "1",
+      "memberNumber": "M001",
+      "name": "Budi Santoso",
+      "address": "Jl. Merdeka No. 10",
+      "phone": "081234567890",
+      "joinDate": "2024-01-12"
+    },
+    {
+      "id": "2",
+      "memberNumber": "M002",
+      "name": "Siti Aminah",
+      "address": "Jl. Mawar No. 5",
+      "phone": "081234567891",
+      "joinDate": "2024-01-15"
+    },
+    {
+      "id": "3",
+      "memberNumber": "M003",
+      "name": "Andi Wijaya",
+      "address": "Jl. Anggrek No. 12",
+      "phone": "081234567892",
+      "joinDate": "2024-01-18"
+    },
+    {
+      "id": "4",
+      "memberNumber": "M004",
+      "name": "Dewi Lestari",
+      "address": "Jl. Melati No. 8",
+      "phone": "081234567893",
+      "joinDate": "2024-01-20"
+    },
+    {
+      "id": "5",
+      "memberNumber": "M005",
+      "name": "Eko Prasetyo",
+      "address": "Jl. Dahlia No. 3",
+      "phone": "081234567894",
+      "joinDate": "2024-01-22"
+    }
+  ],
+  "savings": [
+    {
+      "id": "s-wj-1781228053661",
+      "memberId": "1",
+      "type": "Simpanan Wajib",
+      "amount": 50000,
+      "date": "2026-06-12",
+      "time": "08:34"
+    },
+    {
+      "id": "s-pk-1781228053662",
+      "memberId": "1",
+      "type": "Simpanan Pokok",
+      "amount": 50000,
+      "date": "2026-06-12",
+      "time": "08:34"
+    },
+    {
+      "id": "s-wj-1781228603935",
+      "memberId": "2",
+      "type": "Simpanan Wajib",
+      "amount": 50000,
+      "date": "2026-06-12",
+      "time": "08:43"
+    },
+    {
+      "id": "s-pk-1781228603936",
+      "memberId": "2",
+      "type": "Simpanan Pokok",
+      "amount": 50000,
+      "date": "2026-06-12",
+      "time": "08:43"
+    },
+    {
+      "id": "s-sk-1781228603937",
+      "memberId": "2",
+      "type": "Simpanan Sukarela",
+      "amount": 400000,
+      "date": "2026-06-12",
+      "time": "08:43"
+    },
+    {
+      "id": "s-wj-1781230197584",
+      "memberId": "1",
+      "type": "Simpanan Wajib",
+      "amount": 50000,
+      "date": "2026-06-12",
+      "time": "09:09"
+    },
+    {
+      "id": "s-wj-1781230312933",
+      "memberId": "3",
+      "type": "Simpanan Wajib",
+      "amount": 50000,
+      "date": "2026-06-12",
+      "time": "09:11"
+    },
+    {
+      "id": "s-pk-1781230312934",
+      "memberId": "3",
+      "type": "Simpanan Pokok",
+      "amount": 50000,
+      "date": "2026-06-12",
+      "time": "09:11"
+    },
+    {
+      "id": "s-wj-1781232883945",
+      "memberId": "4",
+      "type": "Simpanan Wajib",
+      "amount": 50000,
+      "date": "2026-06-12",
+      "time": "09:54"
+    },
+    {
+      "id": "s-pk-1781232883946",
+      "memberId": "4",
+      "type": "Simpanan Pokok",
+      "amount": 50000,
+      "date": "2026-06-12",
+      "time": "09:54"
+    },
+    {
+      "id": "s-wj-1781233079700",
+      "memberId": "5",
+      "type": "Simpanan Wajib",
+      "amount": 50000,
+      "date": "2026-06-12",
+      "time": "09:57"
+    },
+    {
+      "id": "s-pk-1781233079701",
+      "memberId": "5",
+      "type": "Simpanan Pokok",
+      "amount": 50000,
+      "date": "2026-06-12",
+      "time": "09:57"
+    },
+    {
+      "id": "s-sk-1781233252953",
+      "memberId": "1",
+      "type": "Simpanan Sukarela",
+      "amount": 6000000,
+      "date": "2026-06-12",
+      "time": "10:00",
+      "keterangan": "sukarela"
+    }
+  ],
+  "loans": [
+    {
+      "id": "1781233306336",
+      "memberId": "1",
+      "principal": 2000000,
+      "tenor": 1,
+      "interestRate": 1.5,
+      "date": "2026-06-13",
+      "provisionAmount": 20000,
+      "time": "10:01",
+      "status": "Lunas"
+    }
+  ],
+  "installments": [
+    {
+      "id": "inst-1781234810040",
+      "loanId": "1781233306336",
+      "amount": 2030000,
+      "principalPaid": 2000000,
+      "interestPaid": 30000,
+      "installmentNumber": 1,
+      "date": "2026-06-12",
+      "time": "10:26",
+      "keterangan": "lunas"
+    }
+  ],
+  "cashTransactions": [
+    {
+      "id": "ct-1781228636306",
+      "type": "Masuk",
+      "category": "Pendapatan Hasil Usaha Warung",
+      "amount": 450000,
+      "description": "",
+      "date": "2026-06-12",
+      "time": "08:43"
+    }
+  ],
+  "users": [
+    {
+      "id": "u1",
+      "username": "admin",
+      "password": "password123",
+      "name": "Admin Koperasi",
+      "role": "admin"
+    },
+    {
+      "id": "u2",
+      "username": "anggota",
+      "password": "password123",
+      "name": "Anggota Koperasi",
+      "role": "anggota"
+    }
+  ]
+}

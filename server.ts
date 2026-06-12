@@ -19,7 +19,8 @@ const dummyData = {
   installments: [],
   cashTransactions: [],
   users: [
-    { id: 'u1', username: 'admin', password: 'password123', name: 'Admin Koperasi' }
+    { id: 'u1', username: 'admin', password: 'password123', name: 'Admin Koperasi', role: 'admin' },
+    { id: 'u2', username: 'anggota', password: 'password123', name: 'Anggota Koperasi', role: 'anggota' }
   ]
 };
 

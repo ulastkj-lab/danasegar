@@ -26,6 +26,7 @@ export interface Saving {
   amount: number;
   date: string;
   time: string;
+  keterangan?: string;
 }
 
 export interface Loan {
@@ -38,6 +39,7 @@ export interface Loan {
   date: string;
   time: string;
   status: LoanStatus;
+  keterangan?: string;
 }
 
 export interface Installment {
@@ -49,6 +51,7 @@ export interface Installment {
   installmentNumber: number;
   date: string;
   time: string;
+  keterangan?: string;
 }
 
 export interface KoperasiData {
@@ -91,9 +94,12 @@ export interface CashTransaction {
   time: string;
 }
 
+export type UserRole = 'admin' | 'anggota';
+
 export interface User {
   id: string;
   username: string;
   password: string;
   name: string;
+  role: UserRole;
 }

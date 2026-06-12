@@ -33,6 +33,8 @@ import {
   LogOut,
   Lock,
   User as UserIcon,
+  Eye,
+  EyeOff,
   Bell,
   Printer,
   FileStack,
@@ -41,6 +43,7 @@ import {
   Landmark,
   Calculator,
   AlertTriangle,
+  FileSpreadsheet,
   X
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -56,8 +59,8 @@ import {
   PieChart,
   Pie
 } from 'recharts';
-import { cn, formatRupiah, formatDots, formatDate, formatTime, loadData, saveData, fetchKoperasiData, persistKoperasiData } from './utils';
-import { KoperasiData, Member, Saving, Loan, Installment, SavingType, LoanStatus, User, CashTransaction, CashTransactionType, CashCategory } from './types';
+import { cn, formatRupiah, formatDots, formatDate, formatTime, loadData, saveData, fetchKoperasiData, persistKoperasiData, exportToExcel } from './utils';
+import { KoperasiData, Member, Saving, Loan, Installment, SavingType, LoanStatus, User, UserRole, CashTransaction, CashTransactionType, CashCategory } from './types';
 
 // --- Components ---
 
@@ -240,13 +243,13 @@ const ReceiptModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+    <div className="fixed inset-0 z-[60] flex items-start justify-center p-4 bg-black/60 backdrop-blur-md overflow-y-auto md:items-center">
       <motion.div 
         initial={{ opacity: 0, y: 50 }}
         animate={{ opacity: 1, y: 0 }}
         id="print-receipt"
         className={cn(
-          "bg-white rounded-3xl overflow-hidden shadow-2xl relative",
+          "bg-white rounded-3xl overflow-hidden shadow-2xl relative my-auto",
           type === 'member_recap' ? "w-full max-w-2xl" : "w-full max-w-sm"
         )}
       >
@@ -267,7 +270,7 @@ const ReceiptModal = ({
             <div className="w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-2 no-print">
               {type === 'member_recap' ? <FileText size={24} /> : <CheckCircle2 size={24} />}
             </div>
-            <h3 className="font-black text-slate-800 text-lg uppercase tracking-tight leading-tight">Koperasi Konsumen SMKN 10 Garut</h3>
+            <h3 className="font-black text-slate-800 text-lg uppercase tracking-tight leading-tight">Koperasi Konsumen Dana Segar SMKN 10 Garut</h3>
             <p className="text-[11px] text-primary font-bold uppercase tracking-widest">SMKN 10 Garut</p>
             <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">
               {type === 'member_recap' ? 'Rekapitulasi Keanggotaan' : 'Bukti Transaksi Resmi'}
@@ -325,7 +328,7 @@ const ReceiptModal = ({
             <div className="space-y-4">
                <div className="text-center">
                  <p className="text-[10px] text-slate-400 font-bold uppercase mb-1">
-                   {type === 'saving' ? 'Total Setoran' : type === 'loan' ? 'Plafond Pinjaman' : (type === 'installment' ? 'Total Angsuran' : (data.type === 'IN' ? 'Kas Masuk' : 'Kas Keluar'))}
+                   {type === 'saving' ? 'Total Setoran' : type === 'loan' ? 'Plafond Pinjaman' : (type === 'installment' ? 'Total Angsuran' : (data.type === 'IN' ? 'Pendapatan' : 'Beban'))}
                  </p>
                  <p className="text-3xl font-black text-slate-900 tracking-tighter">
                    {formatRupiah(
@@ -403,6 +406,18 @@ const ReceiptModal = ({
                       </div>
                     </>
                   )}
+                  {(() => {
+                    const sampleItem = Array.isArray(data) ? data[0] : data;
+                    if (sampleItem && sampleItem.keterangan) {
+                      return (
+                        <div className="flex justify-between text-xs pt-2 border-t border-slate-100">
+                          <span className="text-slate-500">Keterangan:</span>
+                          <span className="font-semibold text-slate-700 max-w-[170px] text-right break-words">{sampleItem.keterangan}</span>
+                        </div>
+                      );
+                    }
+                    return null;
+                  })()}
                </div>
             </div>
           )}
@@ -412,16 +427,26 @@ const ReceiptModal = ({
                <p className="text-[10px] font-black text-primary uppercase">Valid & Verified</p>
             </div>
             
-            <div className="flex justify-center flex-col items-center gap-1 border-t border-slate-100 pt-8 mt-8">
-               <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Bendahara Koperasi</p>
-               <div className="h-16 flex items-center justify-center italic font-serif text-slate-300 pointer-events-none select-none">
-                 ( Tandatangan Digital )
-               </div>
-               <p className="text-sm font-black text-slate-800">Anggi Angraini</p>
+            <div className="grid grid-cols-2 gap-4 border-t border-slate-100 pt-8 mt-8">
+              <div className="flex flex-col items-center gap-1">
+                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-center">Ketua Koperasi</p>
+                <div className="h-16 flex items-center justify-center italic font-serif text-slate-300 pointer-events-none select-none text-[10px] text-center">
+                  ( Tanda Tangan )
+                </div>
+                <p className="text-xs font-black text-slate-800 text-center leading-tight">Fahmi Taufiq Zain</p>
+              </div>
+
+              <div className="flex flex-col items-center gap-1">
+                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest text-center">Bendahara Koperasi</p>
+                <div className="h-16 flex items-center justify-center italic font-serif text-slate-300 pointer-events-none select-none text-[10px] text-center">
+                  ( Tanda Tangan )
+                </div>
+                <p className="text-xs font-black text-slate-800 text-center leading-tight">Anggi Angraini</p>
+              </div>
             </div>
 
             <p className="text-[9px] text-slate-400 max-w-[200px] mx-auto italic">
-              Laporan ini sah dikeluarkan oleh sistem Koperasi Konsumen SMKN 10 Garut dan diakui sebagai alat bukti yang valid.
+              Laporan ini sah dikeluarkan oleh sistem Koperasi Konsumen Dana Segar SMKN 10 Garut dan diakui sebagai alat bukti yang valid.
             </p>
           </div>
 
@@ -433,29 +458,6 @@ const ReceiptModal = ({
               <Printer size={20} />
               CETAK / SIMPAN PDF
             </button>
-            <div className="flex gap-3">
-              <button 
-                onClick={() => {
-                  onClose();
-                  if (onBackToMenu) onBackToMenu();
-                }}
-                className="flex-1 py-3 bg-slate-900 text-white rounded-2xl font-bold text-sm hover:bg-slate-800 transition-all"
-              >
-                Kembali ke Menu
-              </button>
-              <button 
-                onClick={() => {
-                  if (confirm('Keluar dari aplikasi?')) {
-                    onClose();
-                    if (onLogout) onLogout();
-                  }
-                }}
-                className="px-6 py-3 bg-red-50 text-red-500 rounded-2xl font-bold text-sm hover:bg-red-100 transition-all flex items-center gap-2"
-              >
-                <LogOut size={16} />
-                Keluar
-              </button>
-            </div>
           </div>
         </div>
         
@@ -471,7 +473,7 @@ const ReceiptModal = ({
 };
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'members' | 'savings' | 'loans' | 'installments' | 'cash_in' | 'cash_out' | 'reports'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'members' | 'savings' | 'loans' | 'installments' | 'cash_in' | 'cash_out' | 'reports' | 'users'>('dashboard');
   const [data, setData] = useState<KoperasiData>(loadData());
   const [isLoading, setIsLoading] = useState(true);
 
@@ -491,7 +493,14 @@ export default function App() {
   const [receipt, setReceipt] = useState<{ data: any, type: 'saving' | 'loan' | 'installment' | 'cash_transaction', memberName: string } | null>(null);
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
     const saved = localStorage.getItem('koperasi_current_user');
-    return saved ? JSON.parse(saved) : null;
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && !parsed.role) {
+        parsed.role = parsed.username === 'anggota' ? 'anggota' : 'admin';
+      }
+      return parsed;
+    }
+    return null;
   });
 
   // Sync with API and Local Storage
@@ -504,6 +513,9 @@ export default function App() {
   useEffect(() => {
     if (currentUser) {
       localStorage.setItem('koperasi_current_user', JSON.stringify(currentUser));
+      if (currentUser.role === 'anggota') {
+        setActiveTab('reports');
+      }
     } else {
       localStorage.removeItem('koperasi_current_user');
     }
@@ -607,6 +619,7 @@ export default function App() {
 
   const handleLogout = () => {
     setCurrentUser(null);
+    setActiveTab('dashboard');
     addNotification('Berhasil logout');
   };
 
@@ -718,41 +731,56 @@ export default function App() {
         </div>
 
         <nav className="flex-1 px-4 space-y-1">
-          <SidebarLink icon={<LayoutDashboard size={20} />} label="Dashboard" active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} />
-          <SidebarLink icon={<Users size={20} />} label="Anggota" active={activeTab === 'members'} onClick={() => setActiveTab('members')} />
-          <SidebarLink icon={<Wallet size={20} />} label="Simpanan" active={activeTab === 'savings'} onClick={() => setActiveTab('savings')} />
-          <SidebarLink icon={<HandCoins size={20} />} label="Pinjaman" active={activeTab === 'loans'} onClick={() => setActiveTab('loans')} />
-          <SidebarLink icon={<FileStack size={20} />} label="Angsuran" active={activeTab === 'installments'} onClick={() => setActiveTab('installments')} />
-          <SidebarLink icon={<ArrowDownRight size={20} className="text-green-500" />} label="Kas Masuk" active={activeTab === 'cash_in'} onClick={() => setActiveTab('cash_in')} />
-          <SidebarLink icon={<ArrowUpRight size={20} className="text-red-500" />} label="Kas Keluar" active={activeTab === 'cash_out'} onClick={() => setActiveTab('cash_out')} />
-          <SidebarLink icon={<FileText size={20} />} label="Laporan" active={activeTab === 'reports'} onClick={() => setActiveTab('reports')} />
+          {currentUser?.role === 'anggota' ? (
+            <SidebarLink icon={<FileText size={20} />} label="Laporan" active={activeTab === 'reports'} onClick={() => setActiveTab('reports')} />
+          ) : (
+            <>
+              <SidebarLink icon={<LayoutDashboard size={20} />} label="Dashboard" active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} />
+              <SidebarLink icon={<Users size={20} />} label="Anggota" active={activeTab === 'members'} onClick={() => setActiveTab('members')} />
+              <SidebarLink icon={<Wallet size={20} />} label="Simpanan" active={activeTab === 'savings'} onClick={() => setActiveTab('savings')} />
+              <SidebarLink icon={<HandCoins size={20} />} label="Pinjaman" active={activeTab === 'loans'} onClick={() => setActiveTab('loans')} />
+              <SidebarLink icon={<FileStack size={20} />} label="Angsuran" active={activeTab === 'installments'} onClick={() => setActiveTab('installments')} />
+              <SidebarLink icon={<ArrowDownRight size={20} className="text-green-500" />} label="Pendapatan" active={activeTab === 'cash_in'} onClick={() => setActiveTab('cash_in')} />
+              <SidebarLink icon={<ArrowUpRight size={20} className="text-red-500" />} label="Beban" active={activeTab === 'cash_out'} onClick={() => setActiveTab('cash_out')} />
+              <SidebarLink icon={<FileText size={20} />} label="Laporan" active={activeTab === 'reports'} onClick={() => setActiveTab('reports')} />
+              <SidebarLink icon={<UserIcon size={20} />} label="Kelola Akun" active={activeTab === 'users'} onClick={() => setActiveTab('users')} />
+            </>
+          )}
         </nav>
 
-        <div className="p-4 border-t border-slate-100">
-          <button 
-            onClick={handleReset}
-            className="flex items-center gap-3 w-full p-3 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all duration-200 font-medium text-sm"
-          >
-            <RefreshCcw className="w-5 h-5" />
-            <span>Reset Transaksi</span>
-          </button>
-        </div>
+        {currentUser?.role !== 'anggota' && (
+          <div className="p-4 border-t border-slate-100">
+            <button 
+              onClick={handleReset}
+              className="flex items-center gap-3 w-full p-3 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all duration-200 font-medium text-sm"
+            >
+              <RefreshCcw className="w-5 h-5" />
+              <span>Reset Transaksi</span>
+            </button>
+          </div>
+        )}
       </aside>
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
         <header className="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 z-10 no-print">
-          <div className="flex-1 max-w-xl relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-            <input 
-              type="text" 
-              placeholder="Cari anggota atau transaksi..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm"
-            />
-          </div>
+          {currentUser?.role !== 'anggota' ? (
+            <div className="flex-1 max-w-xl relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+              <input 
+                type="text" 
+                placeholder="Cari anggota atau transaksi..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-12 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm"
+              />
+            </div>
+          ) : (
+            <div className="flex-1">
+              <span className="text-sm font-bold text-slate-500 uppercase tracking-wider">Akses Portal Anggota</span>
+            </div>
+          )}
 
           <div className="flex items-center gap-6">
             <button 
@@ -767,7 +795,9 @@ export default function App() {
             <div className="flex items-center gap-3">
               <div className="text-right">
                 <p className="text-sm font-bold text-slate-800">{currentUser.name}</p>
-                <p className="text-[10px] text-slate-400 font-semibold uppercase">Administrator</p>
+                <p className="text-[10px] text-slate-400 font-semibold uppercase">
+                  {currentUser.role === 'anggota' ? 'Anggota' : 'Administrator'}
+                </p>
               </div>
               <button 
                 onClick={handleLogout}
@@ -783,14 +813,21 @@ export default function App() {
         <div className="flex-1 overflow-y-auto p-8 bg-[#f8fafc]">
           <AnimatePresence mode="wait">
             <motion.div key={activeTab} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}>
-              {activeTab === 'dashboard' && <DashboardView stats={stats} data={data} />}
-              {activeTab === 'members' && <MembersView data={data} setData={setData} filteredMembers={filteredMembers} addNotification={addNotification} setDeleteConfirm={setDeleteConfirm} />}
-              {activeTab === 'savings' && <SavingsView data={data} setData={setData} addNotification={addNotification} onShowReceipt={(data, mn) => setReceipt({ data, type: 'saving', memberName: mn })} setDeleteConfirm={setDeleteConfirm} />}
-              {activeTab === 'loans' && <LoansView data={data} setData={setData} addNotification={addNotification} onShowReceipt={(data, mn, type) => setReceipt({ data, type: type as any, memberName: mn })} setDeleteConfirm={setDeleteConfirm} />}
-              {activeTab === 'installments' && <InstallmentsView data={data} setData={setData} addNotification={addNotification} onShowReceipt={(data, mn) => setReceipt({ data, type: 'installment', memberName: mn })} setDeleteConfirm={setDeleteConfirm} />}
-              {activeTab === 'cash_in' && <CashTransactionsView type={CashTransactionType.IN} data={data} setData={setData} addNotification={addNotification} setDeleteConfirm={setDeleteConfirm} onShowReceipt={(data, mn) => setReceipt({ data, type: 'cash_transaction', memberName: mn })} />}
-              {activeTab === 'cash_out' && <CashTransactionsView type={CashTransactionType.OUT} data={data} setData={setData} addNotification={addNotification} setDeleteConfirm={setDeleteConfirm} onShowReceipt={(data, mn) => setReceipt({ data, type: 'cash_transaction', memberName: mn })} />}
-              {activeTab === 'reports' && <ReportsView data={data} setData={setData} stats={stats} addNotification={addNotification} onExport={handleExportCSV} onShowReceipt={(data, mn, type) => setReceipt({ data, type: type as any, memberName: mn })} />}
+              {currentUser?.role === 'anggota' ? (
+                <ReportsView data={data} setData={setData} stats={stats} addNotification={addNotification} onExport={handleExportCSV} onShowReceipt={(data, mn, type) => setReceipt({ data, type: type as any, memberName: mn })} />
+              ) : (
+                <>
+                  {activeTab === 'dashboard' && <DashboardView stats={stats} data={data} />}
+                  {activeTab === 'members' && <MembersView data={data} setData={setData} filteredMembers={filteredMembers} addNotification={addNotification} setDeleteConfirm={setDeleteConfirm} />}
+                  {activeTab === 'savings' && <SavingsView data={data} setData={setData} addNotification={addNotification} onShowReceipt={(data, mn) => setReceipt({ data, type: 'saving', memberName: mn })} setDeleteConfirm={setDeleteConfirm} />}
+                  {activeTab === 'loans' && <LoansView data={data} setData={setData} addNotification={addNotification} onShowReceipt={(data, mn, type) => setReceipt({ data, type: type as any, memberName: mn })} setDeleteConfirm={setDeleteConfirm} />}
+                  {activeTab === 'installments' && <InstallmentsView data={data} setData={setData} addNotification={addNotification} onShowReceipt={(data, mn) => setReceipt({ data, type: 'installment', memberName: mn })} setDeleteConfirm={setDeleteConfirm} />}
+                  {activeTab === 'cash_in' && <CashTransactionsView type={CashTransactionType.IN} data={data} setData={setData} addNotification={addNotification} setDeleteConfirm={setDeleteConfirm} onShowReceipt={(data, mn) => setReceipt({ data, type: 'cash_transaction', memberName: mn })} />}
+                  {activeTab === 'cash_out' && <CashTransactionsView type={CashTransactionType.OUT} data={data} setData={setData} addNotification={addNotification} setDeleteConfirm={setDeleteConfirm} onShowReceipt={(data, mn) => setReceipt({ data, type: 'cash_transaction', memberName: mn })} />}
+                  {activeTab === 'reports' && <ReportsView data={data} setData={setData} stats={stats} addNotification={addNotification} onExport={handleExportCSV} onShowReceipt={(data, mn, type) => setReceipt({ data, type: type as any, memberName: mn })} />}
+                  {activeTab === 'users' && <UsersView data={data} setData={setData} addNotification={addNotification} currentUser={currentUser} />}
+                </>
+              )}
             </motion.div>
           </AnimatePresence>
         </div>
@@ -841,6 +878,8 @@ function CashTransactionsView({ type, data, setData, addNotification, setDeleteC
   });
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [sortConfig, setSortConfig] = useState<{ key: string, direction: 'asc' | 'desc' }>({ key: 'date', direction: 'desc' });
+
+  const typeLabel = type === CashTransactionType.IN ? 'Pendapatan' : 'Beban';
 
   const categories = type === CashTransactionType.IN 
     ? [CashCategory.PENDAPATAN_HASIL_USAHA_WARUNG, CashCategory.PENDAPATAN_LAIN_LAIN]
@@ -897,7 +936,7 @@ function CashTransactionsView({ type, data, setData, addNotification, setDeleteC
           : t
       );
       setData({ ...data, cashTransactions: newTransactions });
-      addNotification(`Berhasil memperbarui ${type.toLowerCase()}`);
+      addNotification(`Berhasil memperbarui ${typeLabel.toLowerCase()}`);
     } else {
       const newTransaction: CashTransaction = {
         id: `ct-${Date.now()}`,
@@ -906,7 +945,7 @@ function CashTransactionsView({ type, data, setData, addNotification, setDeleteC
         time,
       };
       setData({ ...data, cashTransactions: [...(data.cashTransactions || []), newTransaction] });
-      addNotification(`Berhasil menambah ${type.toLowerCase()}`);
+      addNotification(`Berhasil menambah ${typeLabel.toLowerCase()}`);
     }
 
     setIsModalOpen(false);
@@ -935,8 +974,8 @@ function CashTransactionsView({ type, data, setData, addNotification, setDeleteC
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
       <div className="flex justify-between items-end">
         <div>
-          <h2 className="text-3xl font-black text-slate-800 tracking-tight lowercase">kas {type.toLowerCase()}</h2>
-          <p className="text-slate-400 font-medium lowercase">kelola data {type.toLowerCase()} koperasi</p>
+          <h2 className="text-3xl font-black text-slate-800 tracking-tight lowercase">{typeLabel}</h2>
+          <p className="text-slate-400 font-medium lowercase">kelola data {typeLabel.toLowerCase()} koperasi</p>
         </div>
         <button 
           onClick={() => {
@@ -952,11 +991,11 @@ function CashTransactionsView({ type, data, setData, addNotification, setDeleteC
           className="px-6 py-3 bg-primary text-white rounded-2xl font-bold flex items-center gap-2 shadow-lg shadow-green-100 hover:scale-[1.02] active:scale-[0.98] transition-all"
         >
           <Plus size={20} />
-          <span>Tambah {type}</span>
+          <span>Tambah {typeLabel}</span>
         </button>
       </div>
 
-      <Card title={`Daftar Kas ${type}`}>
+      <Card title={`Daftar ${typeLabel}`}>
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
@@ -1022,7 +1061,7 @@ function CashTransactionsView({ type, data, setData, addNotification, setDeleteC
       <Modal 
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
-        title={editingTransaction ? `Edit Kas ${type}` : `Tambah Kas ${type}`}
+        title={editingTransaction ? `Edit ${typeLabel}` : `Tambah ${typeLabel}`}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
@@ -1086,6 +1125,7 @@ function CashTransactionsView({ type, data, setData, addNotification, setDeleteC
 function LoginView({ onLogin, users = [] }: { onLogin: (u: User) => void, users?: User[] }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
 
   const handleLogin = (e: React.FormEvent) => {
@@ -1130,12 +1170,20 @@ function LoginView({ onLogin, users = [] }: { onLogin: (u: User) => void, users?
             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
             <input 
               required
-              type="password" 
+              type={showPassword ? "text" : "password"} 
               placeholder="Password" 
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-primary/20 transition-all font-medium text-sm"
+              className="w-full pl-12 pr-12 py-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-primary/20 transition-all font-medium text-sm"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none transition-colors"
+              title={showPassword ? "Sembunyikan Password" : "Tampilkan Password"}
+            >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
           </div>
 
           <AnimatePresence>
@@ -1159,10 +1207,276 @@ function LoginView({ onLogin, users = [] }: { onLogin: (u: User) => void, users?
           </button>
         </form>
 
-        <div className="mt-8 text-center">
+
+
+        <div className="mt-6 text-center">
           <p className="text-[10px] text-slate-300 font-bold uppercase tracking-widest">Powered by AI Studio</p>
         </div>
       </motion.div>
+    </div>
+  );
+}
+
+// --- Users Management View ---
+
+function UsersView({ 
+  data, 
+  setData, 
+  addNotification,
+  currentUser 
+}: { 
+  data: KoperasiData; 
+  setData: (d: KoperasiData) => void; 
+  addNotification: any;
+  currentUser: User | null;
+}) {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [formData, setFormData] = useState({
+    username: '',
+    password: '',
+    name: '',
+    role: 'anggota' as UserRole
+  });
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
+  const handleEdit = (user: User) => {
+    setEditingUser(user);
+    setFormData({
+      username: user.username,
+      password: user.password,
+      name: user.name,
+      role: user.role
+    });
+    setErrors({});
+    setIsModalOpen(true);
+  };
+
+  const handleDelete = (userId: string) => {
+    if (userId === currentUser?.id) {
+      addNotification('Anda tidak dapat menghapus akun Anda sendiri yang sedang aktif!', 'error');
+      return;
+    }
+    
+    if (confirm('Apakah Anda yakin ingin menghapus user ini?')) {
+      const updatedUsers = (data.users || []).filter(u => u.id !== userId);
+      setData({
+        ...data,
+        users: updatedUsers
+      });
+      addNotification('User berhasil dihapus', 'success');
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const newErrors: { [key: string]: string } = {};
+
+    if (!formData.username.trim()) newErrors.username = 'Username wajib diisi';
+    if (!formData.password.trim()) newErrors.password = 'Password wajib diisi';
+    if (!formData.name.trim()) newErrors.name = 'Nama lengkap wajib diisi';
+
+    // Verify username uniqueness
+    const usernameExists = (data.users || []).some(
+      u => u.username.toLowerCase() === formData.username.toLowerCase() && (!editingUser || u.id !== editingUser.id)
+    );
+    if (usernameExists) {
+      newErrors.username = 'Username sudah terdaftar';
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
+    let updatedUsers = [...(data.users || [])];
+
+    if (editingUser) {
+      updatedUsers = updatedUsers.map(u => 
+        u.id === editingUser.id 
+          ? { ...u, username: formData.username, password: formData.password, name: formData.name, role: formData.role }
+          : u
+      );
+      addNotification('Akun berhasil diperbarui', 'success');
+    } else {
+      const newUser: User = {
+        id: 'u_' + Date.now(),
+        username: formData.username,
+        password: formData.password,
+        name: formData.name,
+        role: formData.role
+      };
+      updatedUsers.push(newUser);
+      addNotification('Akun baru berhasil ditambahkan', 'success');
+    }
+
+    setData({
+      ...data,
+      users: updatedUsers
+    });
+    setIsModalOpen(false);
+    setEditingUser(null);
+    setFormData({ username: '', password: '', name: '', role: 'anggota' });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-black text-slate-800 tracking-tight">Kelola Akun Pengguna</h1>
+          <p className="text-slate-500 text-sm font-medium">Tambah, edit, dan hapus hak akses pengguna Koperasi.</p>
+        </div>
+        <button 
+          onClick={() => { 
+            setEditingUser(null); 
+            setFormData({ username: '', password: '', name: '', role: 'anggota' }); 
+            setErrors({}); 
+            setIsModalOpen(true); 
+          }} 
+          className="bg-primary hover:bg-opacity-95 text-white px-5 py-3 rounded-xl font-bold text-sm shadow-lg shadow-green-200 flex items-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98]"
+        >
+          <Plus size={18} /> Tambah Akun Baru
+        </button>
+      </div>
+
+      <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden card-shadow">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-slate-50/75 border-b border-slate-100">
+                <th className="p-5 font-black text-[11px] text-slate-400 uppercase tracking-widest">Nama Lengkap</th>
+                <th className="p-5 font-black text-[11px] text-slate-400 uppercase tracking-widest">Username</th>
+                <th className="p-5 font-black text-[11px] text-slate-400 uppercase tracking-widest">Password</th>
+                <th className="p-5 font-black text-[11px] text-slate-400 uppercase tracking-widest">Hak Akses / Peran</th>
+                <th className="p-5 font-black text-[11px] text-slate-400 uppercase tracking-widest text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {(data.users || []).map((user) => (
+                <tr key={user.id} className="hover:bg-slate-50/50 transition-colors">
+                  <td className="p-5">
+                    <p className="font-bold text-slate-800 text-sm">{user.name}</p>
+                    {user.id === currentUser?.id && (
+                      <span className="inline-block mt-1 bg-blue-50 text-blue-600 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                        Sedang Aktif (Anda)
+                      </span>
+                    )}
+                  </td>
+                  <td className="p-5">
+                    <span className="font-mono text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">
+                      {user.username}
+                    </span>
+                  </td>
+                  <td className="p-5">
+                    <span className="font-mono text-xs text-slate-400 select-all border border-dashed border-slate-200 px-2 py-1 rounded-md bg-slate-50">
+                      {user.password}
+                    </span>
+                  </td>
+                  <td className="p-5">
+                    <span className={cn(
+                      "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider",
+                      user.role === 'admin' 
+                        ? "bg-red-50 text-red-600 border border-red-100" 
+                        : "bg-green-50 text-green-600 border border-green-100"
+                    )}>
+                      <span className={cn("w-1.5 h-1.5 rounded-full", user.role === 'admin' ? "bg-red-500" : "bg-green-500")} />
+                      {user.role === 'admin' ? 'Administrator' : 'Anggota'}
+                    </span>
+                  </td>
+                  <td className="p-5 text-right space-x-1">
+                    <button 
+                      onClick={() => handleEdit(user)} 
+                      className="p-2 text-slate-400 hover:text-primary hover:bg-primary-light rounded-lg transition-all"
+                      title="Edit Akun"
+                    >
+                      <Edit size={16} />
+                    </button>
+                    <button 
+                      onClick={() => handleDelete(user.id)} 
+                      className={cn(
+                        "p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all",
+                        user.id === currentUser?.id && "opacity-20 cursor-not-allowed"
+                      )}
+                      disabled={user.id === currentUser?.id}
+                      title={user.id === currentUser?.id ? "Tidak dapat menghapus akun sendiri" : "Hapus Akun"}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <Modal isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); setEditingUser(null); }} title={editingUser ? 'Edit Akun Pengguna' : 'Tambah Akun Pengguna Baru'}>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Nama Lengkap</label>
+            <input 
+              type="text" 
+              placeholder="Masukkan nama lengkap" 
+              value={formData.name}
+              onChange={(e) => { setFormData({ ...formData, name: e.target.value }); if (errors.name) setErrors({...errors, name: ''}); }}
+              className={cn("w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-primary/10 transition-all font-bold text-sm text-slate-700", errors.name && "border-red-500 ring-red-100")}
+            />
+            {errors.name && <p className="text-red-500 text-[10px] font-bold ml-1">{errors.name}</p>}
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Username (Untuk Login)</label>
+            <input 
+              type="text" 
+              placeholder="Masukkan username login" 
+              value={formData.username}
+              onChange={(e) => { setFormData({ ...formData, username: e.target.value }); if (errors.username) setErrors({...errors, username: ''}); }}
+              className={cn("w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-primary/10 transition-all font-bold text-sm text-slate-700", errors.username && "border-red-500 ring-red-100")}
+            />
+            {errors.username && <p className="text-red-500 text-[10px] font-bold ml-1">{errors.username}</p>}
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Password</label>
+            <input 
+              type="text" 
+              placeholder="Masukkan password" 
+              value={formData.password}
+              onChange={(e) => { setFormData({ ...formData, password: e.target.value }); if (errors.password) setErrors({...errors, password: ''}); }}
+              className={cn("w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-primary/10 transition-all font-bold text-sm text-slate-700 font-mono", errors.password && "border-red-500 ring-red-100")}
+            />
+            {errors.password && <p className="text-red-500 text-[10px] font-bold ml-1">{errors.password}</p>}
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Peran / Hak Akses</label>
+            <select 
+              value={formData.role}
+              onChange={(e) => setFormData({ ...formData, role: e.target.value as UserRole })}
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-primary/10 transition-all font-bold text-sm text-slate-700"
+            >
+              <option value="anggota">Anggota (Hanya bisa melihat Laporan)</option>
+              <option value="admin">Administrator (Akses Penuh)</option>
+            </select>
+          </div>
+
+          <div className="flex gap-3 justify-end pt-4">
+            <button 
+              type="button" 
+              onClick={() => { setIsModalOpen(false); setEditingUser(null); }}
+              className="px-5 py-3 border border-slate-200 rounded-xl font-bold text-sm text-slate-400 hover:bg-slate-50 transition-all"
+            >
+              Batal
+            </button>
+            <button 
+              type="submit" 
+              className="px-5 py-3 bg-primary text-white rounded-xl font-bold text-sm shadow-md shadow-green-100 hover:bg-opacity-95 transition-all"
+            >
+              {editingUser ? 'Perbarui Akun' : 'Tambah Akun'}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
@@ -1530,14 +1844,15 @@ function SavingsView({ data, setData, addNotification, onShowReceipt, setDeleteC
     pokok: 50000, 
     wajib: 50000, 
     sukarela: 0,
-    date: new Date().toISOString().split('T')[0]
+    date: new Date().toISOString().split('T')[0],
+    keterangan: ''
   });
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [sortConfig, setSortConfig] = useState<{ key: string, direction: 'asc' | 'desc' }>({ key: 'date', direction: 'desc' });
 
   const hasPokokAlready = useMemo(() => {
     if (!formData.memberId) return false;
-    return (data.savings || []).some(s => s.memberId === formData.memberId && s.type === SavingType.POKOK && s.id !== editingSaving?.id);
+    return (data.savings || []).some(s => s.memberId === formData.memberId && s.id !== editingSaving?.id);
   }, [data.savings, formData.memberId, editingSaving]);
 
   const groupedSavings = useMemo(() => {
@@ -1549,6 +1864,7 @@ function SavingsView({ data, setData, addNotification, onShowReceipt, setDeleteC
       pokok: number, 
       wajib: number, 
       sukarela: number,
+      keterangan: string,
       items: Saving[] 
     } } = {};
     
@@ -1563,6 +1879,7 @@ function SavingsView({ data, setData, addNotification, onShowReceipt, setDeleteC
           pokok: 0,
           wajib: 0,
           sukarela: 0,
+          keterangan: s.keterangan || '',
           items: []
         };
       }
@@ -1641,18 +1958,18 @@ function SavingsView({ data, setData, addNotification, onShowReceipt, setDeleteC
 
       setData({
         ...data,
-        savings: data.savings.map(s => s.id === editingSaving.id ? { ...s, memberId: formData.memberId, amount, type } : s)
+        savings: data.savings.map(s => s.id === editingSaving.id ? { ...s, memberId: formData.memberId, amount, type, keterangan: formData.keterangan } : s)
       });
       addNotification('Berhasil memperbarui simpanan');
     } else {
       if (formData.wajib > 0) {
-        newSavings.push({ id: `s-wj-${Date.now()}`, memberId: formData.memberId, type: SavingType.WAJIB, amount: formData.wajib, date, time });
+        newSavings.push({ id: `s-wj-${Date.now()}`, memberId: formData.memberId, type: SavingType.WAJIB, amount: formData.wajib, date, time, keterangan: formData.keterangan });
       }
       if (formData.pokok > 0) {
-        newSavings.push({ id: `s-pk-${Date.now()+1}`, memberId: formData.memberId, type: SavingType.POKOK, amount: formData.pokok, date, time });
+        newSavings.push({ id: `s-pk-${Date.now()+1}`, memberId: formData.memberId, type: SavingType.POKOK, amount: formData.pokok, date, time, keterangan: formData.keterangan });
       }
       if (formData.sukarela > 0) {
-        newSavings.push({ id: `s-sk-${Date.now()+2}`, memberId: formData.memberId, type: SavingType.SUKARELA, amount: formData.sukarela, date, time });
+        newSavings.push({ id: `s-sk-${Date.now()+2}`, memberId: formData.memberId, type: SavingType.SUKARELA, amount: formData.sukarela, date, time, keterangan: formData.keterangan });
       }
 
       setData({ ...data, savings: [...data.savings, ...newSavings] });
@@ -1662,7 +1979,7 @@ function SavingsView({ data, setData, addNotification, onShowReceipt, setDeleteC
     const memberName = (data.members || []).find(m => m.id === formData.memberId)?.name || '';
     setIsModalOpen(false);
     setEditingSaving(null);
-    setFormData({ memberId: '', pokok: 50000, wajib: 50000, sukarela: 0, date: new Date().toISOString().split('T')[0] });
+    setFormData({ memberId: '', pokok: 50000, wajib: 50000, sukarela: 0, date: new Date().toISOString().split('T')[0], keterangan: '' });
     setErrors({});
 
     if (!editingSaving && newSavings.length > 0) {
@@ -1715,7 +2032,10 @@ function SavingsView({ data, setData, addNotification, onShowReceipt, setDeleteC
                       <div>{formatDate(group.date)}</div>
                       <div className="opacity-60">{group.time}</div>
                     </td>
-                    <td className="py-4 px-2 font-bold text-slate-800">{group.memberName}</td>
+                    <td className="py-4 px-2 font-bold text-slate-800">
+                      <div>{group.memberName}</div>
+                      {group.keterangan && <div className="text-[10px] text-slate-500 font-normal italic mt-0.5">{group.keterangan}</div>}
+                    </td>
                     <td className="py-4 px-2 text-right font-semibold text-slate-600">{group.pokok > 0 ? formatRupiah(group.pokok) : '-'}</td>
                     <td className="py-4 px-2 text-right font-semibold text-slate-600">{group.wajib > 0 ? formatRupiah(group.wajib) : '-'}</td>
                     <td className="py-4 px-2 text-right font-semibold text-slate-600">{group.sukarela > 0 ? formatRupiah(group.sukarela) : '-'}</td>
@@ -1772,7 +2092,7 @@ function SavingsView({ data, setData, addNotification, onShowReceipt, setDeleteC
               value={formData.memberId} 
               onChange={(e) => { 
                 const mid = e.target.value;
-                const alreadyHasPokok = (data.savings || []).some(s => s.memberId === mid && s.type === SavingType.POKOK && s.id !== editingSaving?.id);
+                const alreadyHasPokok = (data.savings || []).some(s => s.memberId === mid && s.id !== editingSaving?.id);
                 setFormData({
                   ...formData, 
                   memberId: mid, 
@@ -1796,7 +2116,7 @@ function SavingsView({ data, setData, addNotification, onShowReceipt, setDeleteC
                 disabled={hasPokokAlready}
                 onChange={(val) => { setFormData({...formData, pokok: val}); if (errors.pokok || errors.total) setErrors({...errors, pokok: '', total: ''}); }}
                 error={errors.pokok}
-                placeholder={hasPokokAlready ? 'Sudah Bayar' : 'Nominal Pokok'}
+                placeholder={hasPokokAlready ? 'Sudah Pernah Menyimpan' : 'Nominal Pokok'}
               />
             )}
             {(!editingSaving || editingSaving.type === SavingType.WAJIB) && (
@@ -1818,6 +2138,17 @@ function SavingsView({ data, setData, addNotification, onShowReceipt, setDeleteC
               />
             )}
             {errors.total && <p className="text-red-500 text-[10px] font-bold text-center">{errors.total}</p>}
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Keterangan</label>
+            <input 
+              type="text" 
+              placeholder="Catatan tambahan (opsional)" 
+              value={formData.keterangan}
+              onChange={(e) => setFormData({...formData, keterangan: e.target.value})}
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/20 transition-all font-semibold text-slate-700"
+            />
           </div>
 
           <div className="p-4 bg-slate-100 rounded-xl">
@@ -1850,7 +2181,8 @@ function LoansView({ data, setData, addNotification, onShowReceipt, setDeleteCon
     principal: 0, 
     tenor: 1, 
     interestRate: 1.5,
-    date: new Date().toISOString().split('T')[0]
+    date: new Date().toISOString().split('T')[0],
+    keterangan: ''
   });
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
@@ -1948,7 +2280,8 @@ function LoansView({ data, setData, addNotification, onShowReceipt, setDeleteCon
       principal: 0, 
       tenor: 1, 
       interestRate: 1.5, 
-      date: new Date().toISOString().split('T')[0] 
+      date: new Date().toISOString().split('T')[0],
+      keterangan: ''
     });
     setErrors({});
   };
@@ -2019,7 +2352,10 @@ function LoansView({ data, setData, addNotification, onShowReceipt, setDeleteCon
                   </td>
                   <td className="py-4">
                     <p className="font-bold text-slate-800">{loan.memberName}</p>
-                    <p className="text-[10px] text-slate-400 uppercase font-bold tracking-tighter">Sisa: {formatRupiah(loan.sisaPinjaman)}</p>
+                    <div className="flex flex-col gap-0.5 mt-0.5">
+                      <span className="text-[10px] text-slate-400 uppercase font-bold tracking-tighter">Sisa: {formatRupiah(loan.sisaPinjaman)}</span>
+                      {loan.keterangan && <span className="text-[10px] text-slate-500 italic font-normal">{loan.keterangan}</span>}
+                    </div>
                   </td>
                   <td className="py-4 text-slate-600 font-medium">{formatRupiah(loan.principal)}</td>
                   <td className="py-4 font-bold text-slate-400">{loan.sisaTenor} / {loan.tenor} Bln</td>
@@ -2035,7 +2371,8 @@ function LoansView({ data, setData, addNotification, onShowReceipt, setDeleteCon
                             principal: loan.principal,
                             tenor: loan.tenor,
                             interestRate: loan.interestRate,
-                            date: loan.date
+                            date: loan.date,
+                            keterangan: loan.keterangan || ''
                           });
                           setIsModalOpen(true);
                         }}
@@ -2108,6 +2445,16 @@ function LoansView({ data, setData, addNotification, onShowReceipt, setDeleteCon
             </select>
             {errors.tenor && <p className="text-red-500 text-[10px] font-bold ml-1">{errors.tenor}</p>}
           </div>
+          <div className="space-y-1">
+            <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Keterangan</label>
+            <input 
+              type="text" 
+              placeholder="Catatan tambahan (opsional)" 
+              value={formData.keterangan}
+              onChange={(e) => setFormData({...formData, keterangan: e.target.value})}
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/20 transition-all font-semibold text-slate-700"
+            />
+          </div>
           {formData.principal > 0 && (
             <div className="p-4 bg-green-50 rounded-xl text-xs space-y-1">
               <div className="flex justify-between"><span>Angsuran Pokok:</span><b>{formatRupiah(monthlyPrincipal)}</b></div>
@@ -2148,7 +2495,8 @@ function InstallmentsView({ data, setData, addNotification, onShowReceipt, setDe
     amount: 0, 
     principalPaid: 0, 
     interestPaid: 0,
-    date: new Date().toISOString().split('T')[0]
+    date: new Date().toISOString().split('T')[0],
+    keterangan: ''
   });
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [sortConfig, setSortConfig] = useState<{ key: string, direction: 'asc' | 'desc' }>({ key: 'date', direction: 'desc' });
@@ -2223,7 +2571,8 @@ function InstallmentsView({ data, setData, addNotification, onShowReceipt, setDe
         interestPaid: monthlyInterest,
         installmentNumber: nextInstallmentNumber,
         date,
-        time
+        time,
+        keterangan: editFormData.keterangan
       };
 
       const newInstallments = [...(data.installments || []), newInstallment];
@@ -2250,7 +2599,8 @@ function InstallmentsView({ data, setData, addNotification, onShowReceipt, setDe
       amount: 0, 
       principalPaid: 0, 
       interestPaid: 0, 
-      date: new Date().toISOString().split('T')[0] 
+      date: new Date().toISOString().split('T')[0],
+      keterangan: ''
     });
     setErrors({});
   };
@@ -2368,7 +2718,10 @@ function InstallmentsView({ data, setData, addNotification, onShowReceipt, setDe
                     </td>
                     <td className="py-4">
                       <p className="font-bold text-slate-800">{inst.memberName}</p>
-                      <p className="text-[10px] text-slate-400">{inst.memberNumber}</p>
+                      <div className="flex flex-col gap-0.5 mt-0.5">
+                        <span className="text-[10px] text-slate-400">{inst.memberNumber}</span>
+                        {inst.keterangan && <span className="text-[10px] text-slate-500 italic font-normal">{inst.keterangan}</span>}
+                      </div>
                     </td>
                     <td className="py-4">
                       <span className="px-2 py-1 bg-slate-100 text-slate-600 rounded-lg font-bold text-[10px]">
@@ -2387,7 +2740,8 @@ function InstallmentsView({ data, setData, addNotification, onShowReceipt, setDe
                               amount: inst.amount, 
                               principalPaid: inst.principalPaid, 
                               interestPaid: inst.interestPaid,
-                              date: inst.date
+                              date: inst.date,
+                              keterangan: inst.keterangan || ''
                             });
                             setIsModalOpen(true);
                           }}
@@ -2504,6 +2858,17 @@ function InstallmentsView({ data, setData, addNotification, onShowReceipt, setDe
             </div>
           )}
 
+          <div className="space-y-1">
+            <label className="text-[10px] font-black text-slate-400 uppercase ml-1">Keterangan</label>
+            <input 
+              type="text" 
+              placeholder="Catatan tambahan (opsional)" 
+              value={editFormData.keterangan}
+              onChange={(e) => setEditFormData({...editFormData, keterangan: e.target.value})}
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/20 transition-all font-semibold text-slate-700"
+            />
+          </div>
+
           <div className="flex gap-3">
              <button type="submit" className="flex-1 py-4 bg-slate-900 text-white rounded-xl font-bold">
                {editingInstallment ? 'Update Data' : 'Simpan'}
@@ -2533,18 +2898,78 @@ function ReportsView({ data, setData, stats, addNotification, onExport, onShowRe
   const [memberSearch, setMemberSearch] = useState('');
   const [sortConfig, setSortConfig] = useState<{ key: string, direction: 'asc' | 'desc' }>({ key: 'memberNumber', direction: 'asc' });
 
-  const handleResetTransactions = () => {
-    if (window.confirm('Apakah Anda yakin ingin menghapus semua data simpanan, pinjaman, dan angsuran? Data Anggota akan tetap ada.')) {
-      const newData = {
-        ...data,
-        savings: [],
-        loans: [],
-        installments: []
-      };
-      setData(newData);
-      addNotification('Semua data transaksi telah direset', 'success');
-    }
-  };
+  const monthlyRecap = useMemo(() => {
+    const months: { [key: string]: { month: string, year: string, cashIn: number, cashOut: number, net: number } } = {};
+    
+    (data.cashTransactions || []).forEach(t => {
+      const date = new Date(t.date);
+      const year = date.getFullYear().toString();
+      const month = (date.getMonth() + 1).toString().padStart(2, '0');
+      const key = `${year}-${month}`;
+      
+      if (!months[key]) {
+        months[key] = { month, year, cashIn: 0, cashOut: 0, net: 0 };
+      }
+      
+      if (t.type === CashTransactionType.IN) {
+        months[key].cashIn += t.amount;
+      } else {
+        months[key].cashOut += t.amount;
+      }
+    });
+
+    // Add Member Savings as Cash In
+    (data.savings || []).forEach(s => {
+      if (!s.date) return;
+      const date = new Date(s.date);
+      const year = date.getFullYear().toString();
+      const month = (date.getMonth() + 1).toString().padStart(2, '0');
+      const key = `${year}-${month}`;
+      
+      if (!months[key]) {
+        months[key] = { month, year, cashIn: 0, cashOut: 0, net: 0 };
+      }
+      months[key].cashIn += s.amount;
+    });
+
+    // Add Member Installments as Cash In
+    (data.installments || []).forEach(inst => {
+      if (!inst.date) return;
+      const date = new Date(inst.date);
+      const year = date.getFullYear().toString();
+      const month = (date.getMonth() + 1).toString().padStart(2, '0');
+      const key = `${year}-${month}`;
+      
+      if (!months[key]) {
+        months[key] = { month, year, cashIn: 0, cashOut: 0, net: 0 };
+      }
+      months[key].cashIn += inst.amount;
+    });
+
+    // Add Member Loans Disbursed as Cash Out
+    (data.loans || []).forEach(l => {
+      if (!l.date) return;
+      const date = new Date(l.date);
+      const year = date.getFullYear().toString();
+      const month = (date.getMonth() + 1).toString().padStart(2, '0');
+      const key = `${year}-${month}`;
+      
+      if (!months[key]) {
+        months[key] = { month, year, cashIn: 0, cashOut: 0, net: 0 };
+      }
+      months[key].cashOut += l.principal;
+    });
+
+    // Calculate Netz
+    Object.keys(months).forEach(key => {
+      months[key].net = months[key].cashIn - months[key].cashOut;
+    });
+    
+    return Object.values(months).sort((a, b) => {
+      if (a.year !== b.year) return b.year.localeCompare(a.year);
+      return b.month.localeCompare(a.month);
+    });
+  }, [data]);
 
   const memberSummaries = useMemo(() => {
     return (data.members || []).map(member => {
@@ -2597,39 +3022,98 @@ function ReportsView({ data, setData, stats, addNotification, onExport, onShowRe
     });
   }, [memberSummaries, memberSearch, sortConfig]);
 
+  const exportMonthlyRecapExcel = () => {
+    const tableRows = monthlyRecap.map((item) => {
+      const period = new Date(parseInt(item.year), parseInt(item.month) - 1).toLocaleString('id-ID', { month: 'long', year: 'numeric' });
+      return `
+        <tr>
+          <td>${period}</td>
+          <td class="num">${item.cashIn}</td>
+          <td class="num">${item.cashOut}</td>
+          <td class="num">${item.net}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const html = `
+      <div class="title">REKAP KAS BULANAN</div>
+      <div class="subtitle">Koperasi Konsumen Dana Segar SMKN 10 Garut</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="font-weight: bold; background-color: #f1f5f9; border-bottom: 2px solid #cbd5e1;">Periode</th>
+            <th style="font-weight: bold; background-color: #f1f5f9; border-bottom: 2px solid #cbd5e1; text-align: right;">Kas Masuk</th>
+            <th style="font-weight: bold; background-color: #f1f5f9; border-bottom: 2px solid #cbd5e1; text-align: right;">Kas Keluar</th>
+            <th style="font-weight: bold; background-color: #f1f5f9; border-bottom: 2px solid #cbd5e1; text-align: right;">Selisih (Net)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tableRows}
+        </tbody>
+      </table>
+    `;
+
+    exportToExcel(html, 'Rekap_Kas_Bulanan');
+    addNotification('Berhasil mengunduh Laporan Rekap Kas Bulanan', 'success');
+  };
+
+  const exportMembersExcel = () => {
+    const tableRows = filteredSummaries.map((summary) => `
+      <tr>
+        <td>${summary.memberNumber}</td>
+        <td>${summary.name}</td>
+        <td class="num">${summary.pokok}</td>
+        <td class="num">${summary.wajib}</td>
+        <td class="num">${summary.sukarela}</td>
+        <td class="num">${summary.totalSavings}</td>
+        <td class="num">${summary.loanBalance}</td>
+      </tr>
+    `).join('');
+
+    const html = `
+      <div class="title">REKAPITULASI KOLEKTIF ANGGOTA</div>
+      <div class="subtitle">Koperasi Konsumen Dana Segar SMKN 10 Garut</div>
+      <table>
+        <thead>
+          <tr>
+            <th style="font-weight: bold; background-color: #f1f5f9; border-bottom: 2px solid #cbd5e1;">No. Anggota</th>
+            <th style="font-weight: bold; background-color: #f1f5f9; border-bottom: 2px solid #cbd5e1;">Nama Anggota</th>
+            <th style="font-weight: bold; background-color: #f1f5f9; border-bottom: 2px solid #cbd5e1; text-align: right;">Simpanan Pokok</th>
+            <th style="font-weight: bold; background-color: #f1f5f9; border-bottom: 2px solid #cbd5e1; text-align: right;">Simpanan Wajib</th>
+            <th style="font-weight: bold; background-color: #f1f5f9; border-bottom: 2px solid #cbd5e1; text-align: right;">Simpanan Sukarela</th>
+            <th style="font-weight: bold; background-color: #f1f5f9; border-bottom: 2px solid #cbd5e1; text-align: right;">Total Simpanan</th>
+            <th style="font-weight: bold; background-color: #f1f5f9; border-bottom: 2px solid #cbd5e1; text-align: right;">Sisa Pinjaman</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tableRows}
+        </tbody>
+      </table>
+    `;
+
+    exportToExcel(html, 'Kolektif_Anggota');
+    addNotification('Berhasil mengunduh Laporan Kolektif Anggota', 'success');
+  };
+
+  const handleResetTransactions = () => {
+    if (window.confirm('Apakah Anda yakin ingin menghapus semua data simpanan, pinjaman, dan angsuran? Data Anggota akan tetap ada.')) {
+      const newData = {
+        ...data,
+        savings: [],
+        loans: [],
+        installments: []
+      };
+      setData(newData);
+      addNotification('Semua data transaksi telah direset', 'success');
+    }
+  };
+
   const handleSort = (key: string) => {
     setSortConfig(prev => ({
       key,
       direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc'
     }));
   };
-
-  const monthlyRecap = useMemo(() => {
-    const months: { [key: string]: { month: string, year: string, cashIn: number, cashOut: number, net: number } } = {};
-    
-    (data.cashTransactions || []).forEach(t => {
-      const date = new Date(t.date);
-      const year = date.getFullYear().toString();
-      const month = (date.getMonth() + 1).toString().padStart(2, '0');
-      const key = `${year}-${month}`;
-      
-      if (!months[key]) {
-        months[key] = { month, year, cashIn: 0, cashOut: 0, net: 0 };
-      }
-      
-      if (t.type === CashTransactionType.IN) {
-        months[key].cashIn += t.amount;
-      } else {
-        months[key].cashOut += t.amount;
-      }
-      months[key].net = months[key].cashIn - months[key].cashOut;
-    });
-    
-    return Object.values(months).sort((a, b) => {
-      if (a.year !== b.year) return b.year.localeCompare(a.year);
-      return b.month.localeCompare(a.month);
-    });
-  }, [data.cashTransactions]);
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8 pb-20">
@@ -2772,7 +3256,18 @@ function ReportsView({ data, setData, stats, addNotification, onExport, onShowRe
             exit={{ opacity: 0, y: -10 }}
             className="space-y-8"
           >
-            <Card title="Rekapitulasi Kas Per Bulan">
+            <Card 
+              title="Rekapitulasi Kas Per Bulan"
+              action={
+                <button 
+                  onClick={exportMonthlyRecapExcel}
+                  className="px-3 py-1.5 bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 no-print"
+                >
+                  <FileSpreadsheet size={14} />
+                  Export Excel
+                </button>
+              }
+            >
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -2814,7 +3309,7 @@ function ReportsView({ data, setData, stats, addNotification, onExport, onShowRe
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
           >
-            <ProfitLossView data={data} />
+            <ProfitLossView data={data} addNotification={addNotification} />
           </motion.div>
         )}
 
@@ -2848,6 +3343,13 @@ function ReportsView({ data, setData, stats, addNotification, onExport, onShowRe
                       </button>
                     )}
                   </div>
+                  <button 
+                    onClick={exportMembersExcel}
+                    className="px-3 py-1.5 bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5"
+                  >
+                    <FileSpreadsheet size={14} />
+                    Export Excel
+                  </button>
                 </div>
               }
             >
@@ -2911,7 +3413,7 @@ function ReportsView({ data, setData, stats, addNotification, onExport, onShowRe
 }
 
 
-function ProfitLossView({ data }: { data: KoperasiData }) {
+function ProfitLossView({ data, addNotification }: { data: KoperasiData, addNotification: any }) {
   const profitLoss = useMemo(() => {
     const totalInterestInstallments = (data.installments || []).reduce((a, b) => a + b.interestPaid, 0);
     const totalProvisionLoans = (data.loans || []).reduce((a, b) => a + (b.provisionAmount || 0), 0);
@@ -2957,12 +3459,116 @@ function ProfitLossView({ data }: { data: KoperasiData }) {
     };
   }, [data]);
 
+  const exportProfitLossExcel = () => {
+    const html = `
+      <div class="title">LAPORAN PERHITUNGAN LABA RUGI</div>
+      <div class="subtitle">Koperasi Konsumen Dana Segar SMKN 10 Garut (Per ${formatDate(new Date().toISOString().split('T')[0])})</div>
+      <table>
+        <thead>
+          <tr style="background-color: #f1f5f9;">
+            <th colspan="2" style="font-weight: bold; font-size: 13px; padding: 10px; border: 1px solid #cbd5e1;">PENDAPATAN</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding: 10px; border: 1px solid #cbd5e1;">Bunga Pinjaman (Auto)</td>
+            <td class="num" style="padding: 10px; border: 1px solid #cbd5e1;">${profitLoss.income.interest}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; border: 1px solid #cbd5e1;">Provisi Pinjaman</td>
+            <td class="num" style="padding: 10px; border: 1px solid #cbd5e1;">${profitLoss.income.provision}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; border: 1px solid #cbd5e1;">Bunga Pinjaman (Manual)</td>
+            <td class="num" style="padding: 10px; border: 1px solid #cbd5e1;">${profitLoss.income.bungaManual}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; border: 1px solid #cbd5e1;">Jasa Administrasi</td>
+            <td class="num" style="padding: 10px; border: 1px solid #cbd5e1;">${profitLoss.income.jasaAdmin}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; border: 1px solid #cbd5e1;">Hasil Usaha Warung</td>
+            <td class="num" style="padding: 10px; border: 1px solid #cbd5e1;">${profitLoss.income.warung}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; border: 1px solid #cbd5e1;">Pendapatan Lain-lain</td>
+            <td class="num" style="padding: 10px; border: 1px solid #cbd5e1;">${profitLoss.income.lain}</td>
+          </tr>
+          <tr style="font-weight: bold; background-color: #f8fafc;">
+            <td style="padding: 10px; border: 1px solid #cbd5e1;">TOTAL PENDAPATAN</td>
+            <td class="num" style="padding: 10px; border: 1px solid #cbd5e1;">${profitLoss.income.total}</td>
+          </tr>
+          
+          <tr>
+            <td colspan="2" style="border: none; height: 15px;"></td>
+          </tr>
+          
+          <tr style="background-color: #f1f5f9;">
+            <th colspan="2" style="font-weight: bold; font-size: 13px; padding: 10px; border: 1px solid #cbd5e1;">BEBAN BIAYA</th>
+          </tr>
+          <tr>
+            <td style="padding: 10px; border: 1px solid #cbd5e1;">Gaji Pengurus</td>
+            <td class="num" style="padding: 10px; border: 1px solid #cbd5e1;">${profitLoss.expenses.pengurus}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; border: 1px solid #cbd5e1;">Gaji Karyawan</td>
+            <td class="num" style="padding: 10px; border: 1px solid #cbd5e1;">${profitLoss.expenses.karyawan}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; border: 1px solid #cbd5e1;">Operasional Kantor</td>
+            <td class="num" style="padding: 10px; border: 1px solid #cbd5e1;">${profitLoss.expenses.operasional}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; border: 1px solid #cbd5e1;">Biaya ATK / Cetak</td>
+            <td class="num" style="padding: 10px; border: 1px solid #cbd5e1;">${profitLoss.expenses.atk}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; border: 1px solid #cbd5e1;">Biaya Promosi</td>
+            <td class="num" style="padding: 10px; border: 1px solid #cbd5e1;">${profitLoss.expenses.promosi}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; border: 1px solid #cbd5e1;">Biaya Lainnya</td>
+            <td class="num" style="padding: 10px; border: 1px solid #cbd5e1;">${profitLoss.expenses.lain}</td>
+          </tr>
+          <tr style="font-weight: bold; background-color: #f8fafc;">
+            <td style="padding: 10px; border: 1px solid #cbd5e1;">TOTAL BEBAN</td>
+            <td class="num" style="padding: 10px; border: 1px solid #cbd5e1;">${profitLoss.expenses.total}</td>
+          </tr>
+          
+          <tr>
+            <td colspan="2" style="border: none; height: 15px;"></td>
+          </tr>
+          
+          <tr style="font-weight: bold; background-color: ${profitLoss.netProfit >= 0 ? '#dcfce7' : '#fee2e2'};">
+            <td style="font-size: 13px; padding: 10px; border: 1px solid #cbd5e1;">SISA HASIL USAHA (SHU) / SURPLUS (DEFISIT)</td>
+            <td class="num" style="font-size: 13px; padding: 10px; border: 1px solid #cbd5e1; color: ${profitLoss.netProfit >= 0 ? '#15803d' : '#b91c1c'};">${profitLoss.netProfit}</td>
+          </tr>
+        </tbody>
+      </table>
+    `;
+
+    exportToExcel(html, `Laba_Rugi_${new Date().toISOString().split('T')[0]}`);
+    if (addNotification) {
+      addNotification('Berhasil mengunduh Laporan Laba Rugi', 'success');
+    }
+  };
+
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8 pb-10">
-      <div className="text-center space-y-2 mb-8 border-b-2 border-slate-100 pb-8">
+      <div className="text-center space-y-2 mb-8 border-b-2 border-slate-100 pb-8 relative">
         <h3 className="text-2xl font-black text-slate-800 uppercase tracking-tight">Perhitungan Laba Rugi</h3>
         <p className="text-primary font-bold uppercase tracking-widest text-xs">Koperasi Konsumen SMKN 10 Garut</p>
         <p className="text-slate-400 font-bold text-[10px] uppercase">Laporan Per {formatDate(new Date().toISOString().split('T')[0])}</p>
+        
+        <div className="pt-4 flex justify-center no-print">
+          <button 
+            onClick={exportProfitLossExcel}
+            className="px-4 py-2 bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 rounded-xl text-xs font-bold transition-all flex items-center gap-2"
+          >
+            <FileSpreadsheet size={14} />
+            Export ke Excel
+          </button>
+        </div>
       </div>
 
       <div className="grid md:grid-cols-2 gap-8">
